@@ -1,28 +1,25 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import type Anthropic from "@anthropic-ai/sdk";
 import { ESCALATION_MESSAGE, answerQuestion } from "../src/answer.ts";
 import { loadDocs, parseArticle } from "../src/docs.ts";
+import type { AnswerModel, ModelOutput } from "../src/models.ts";
+import { Bm25Retriever } from "../src/retriever.ts";
 import { SearchIndex, tokenize } from "../src/search.ts";
 import { gradeAnswer, gradeRetrieval } from "../evals/grade.ts";
 
 const index = new SearchIndex(loadDocs("docs"));
+const retriever = new Bm25Retriever(index);
 
-function fakeClient(input: unknown, stopReason: Anthropic.StopReason = "tool_use") {
-    const calls: unknown[] = [];
-    const client = {
-        messages: {
-            create: async (params: unknown) => {
-                calls.push(params);
-                return {
-                    stop_reason: stopReason,
-                    content: [{ type: "tool_use", id: "t1", name: "submit_answer", input }],
-                    usage: { input_tokens: 500, output_tokens: 80 },
-                };
-            },
+function fakeModel(output: unknown, refused = false) {
+    const calls: { system: string; user: string }[] = [];
+    const model: AnswerModel = {
+        name: "fake",
+        generate: async (system, user): Promise<ModelOutput> => {
+            calls.push({ system, user });
+            return { output, refused, usage: { input_tokens: 500, output_tokens: 80 } };
         },
     };
-    return { client: client as unknown as Pick<Anthropic, "messages">, calls };
+    return { model, calls };
 }
 
 describe("docs", () => {
@@ -52,42 +49,41 @@ describe("search", () => {
 
 describe("answerQuestion", () => {
     it("escalates without calling the model when nothing relevant is found", async () => {
-        const { client, calls } = fakeClient({});
-        const result = await answerQuestion("What's the weather like?", { client, index });
+        const { model, calls } = fakeModel({});
+        const result = await answerQuestion("What's the weather like?", { model, retriever });
         assert.equal(result.escalate, true);
         assert.equal(result.calledModel, false);
         assert.equal(calls.length, 0);
     });
 
-    it("returns a cited answer when the citation was retrieved", async () => {
-        const { client } = fakeClient({ answer: "Backups are kept for 30 days.", sources: ["backups#1"], escalate: false });
-        const result = await answerQuestion("How long are backups kept?", { client, index });
+    it("sends the retrieved excerpts and returns a cited answer", async () => {
+        const { model, calls } = fakeModel({ answer: "Backups are kept for 30 days.", sources: ["backups#1"], escalate: false });
+        const result = await answerQuestion("How long are backups kept?", { model, retriever });
         assert.equal(result.escalate, false);
         assert.deepEqual(result.sources, ["backups#1"]);
+        assert.match(calls[0]!.user, /<excerpt id="backups#1"/);
     });
 
     it("escalates when the model cites an excerpt it was never given", async () => {
-        const { client } = fakeClient({ answer: "Made up.", sources: ["pricing#1"], escalate: false });
-        const result = await answerQuestion("How long are backups kept?", { client, index });
+        const { model } = fakeModel({ answer: "Made up.", sources: ["pricing#1"], escalate: false });
+        const result = await answerQuestion("How long are backups kept?", { model, retriever });
         assert.equal(result.escalate, true);
         assert.equal(result.answer, ESCALATION_MESSAGE);
     });
 
     it("escalates when the model answers without citing anything", async () => {
-        const { client } = fakeClient({ answer: "Probably 30 days.", sources: [], escalate: false });
-        assert.equal((await answerQuestion("How long are backups kept?", { client, index })).escalate, true);
+        const { model } = fakeModel({ answer: "Probably 30 days.", sources: [], escalate: false });
+        assert.equal((await answerQuestion("How long are backups kept?", { model, retriever })).escalate, true);
     });
 
-    it("escalates on a refusal or invalid output", async () => {
-        const refused = fakeClient({}, "refusal");
-        assert.equal((await answerQuestion("How long are backups kept?", { client: refused.client, index })).escalate, true);
-        const invalid = fakeClient({ answer: 42 });
-        assert.equal((await answerQuestion("How long are backups kept?", { client: invalid.client, index })).escalate, true);
+    it("escalates on a refusal or output that doesn't match the schema", async () => {
+        assert.equal((await answerQuestion("How long are backups kept?", { model: fakeModel({}, true).model, retriever })).escalate, true);
+        assert.equal((await answerQuestion("How long are backups kept?", { model: fakeModel({ answer: 42 }).model, retriever })).escalate, true);
+        assert.equal((await answerQuestion("How long are backups kept?", { model: fakeModel(undefined).model, retriever })).escalate, true);
     });
 
     it("rejects an empty question", async () => {
-        const { client } = fakeClient({});
-        await assert.rejects(answerQuestion("  ", { client, index }), /empty/);
+        await assert.rejects(answerQuestion("  ", { model: fakeModel({}).model, retriever }), /empty/);
     });
 });
 
