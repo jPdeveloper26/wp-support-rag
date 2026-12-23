@@ -55,7 +55,7 @@ There are 38 cases: 31 answerable questions worded the way customers write, and 
 
 The two baseline misses were "Can I get a copy of my backup to keep on my computer?" and "Can you process a refund for a customer in Stripe?". Both share few exact words with the right article. Stemming matches "backups" with "backup", and title boosting gives weight to section headings like "Downloading a copy". A title boost of 1 scored a slightly higher MRR (0.984) than 2. With 31 questions that difference is within noise, so the setting stayed at 2. Both runs are saved in `evals/results/`.
 
-**Full evals** call the API for all 38 cases and check three things separately: whether it escalated correctly, whether it cited the expected article, and whether required facts (such as "30" days or "SMTP") appear in the answer. Each run saves the pass rate, model and prompt version, and prints the change from the previous run. That's how a prompt edit gets accepted or rolled back. Results from the first full run will be added here.
+**Full evals** call the API for all 38 cases and check three things separately: whether it escalated correctly, whether it cited the expected article, and whether required facts (such as "30" days or "SMTP") appear in the answer. Each run saves the pass rate, model and prompt version, and prints the change from the previous run. That's how a prompt edit gets accepted or rolled back. The full evals need an API key, so this repo includes only the offline retrieval results.
 
 ## Running it
 
