@@ -1,0 +1,25 @@
+{
+  "name": "wp-support-rag",
+  "version": "1.0.0",
+  "description": "Support assistant that answers only from a help center, cites its sources and escalates when unsure, with an eval suite",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "ask": "node src/cli.ts",
+    "eval": "node evals/run.ts",
+    "eval:full": "node evals/run.ts --mode full",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

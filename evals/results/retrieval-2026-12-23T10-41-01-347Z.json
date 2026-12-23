@@ -1,0 +1,170 @@
+{
+  "mode": "retrieval",
+  "label": "baseline",
+  "date": "2026-12-23T10:41:01.350Z",
+  "passRate": 93.5,
+  "model": null,
+  "promptVersion": null,
+  "search": {
+    "stem": false,
+    "titleBoost": 0
+  },
+  "mrr": 0.866,
+  "rows": [
+    {
+      "id": "backup-retention",
+      "hit": true,
+      "rank": 2
+    },
+    {
+      "id": "backup-download",
+      "hit": false,
+      "rank": null
+    },
+    {
+      "id": "restore-orders",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "update-day",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "premium-licence",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "update-broke-site",
+      "hit": true,
+      "rank": 2
+    },
+    {
+      "id": "security-updates-timing",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "custom-php",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "css-included",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "contact-crm-vendor",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "staging-essentials",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "staging-database",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "downtime-alerts",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "critical-error",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "white-screen",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "emails-spam",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "dns-records",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "checkout-failing",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "checkout-info",
+      "hit": true,
+      "rank": 3
+    },
+    {
+      "id": "refund-dispute",
+      "hit": false,
+      "rank": null
+    },
+    {
+      "id": "slow-site",
+      "hit": true,
+      "rank": 2
+    },
+    {
+      "id": "webp",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "malware-cost",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "two-factor",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "double-charge",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "partial-refund",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "downgrade",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "editor-role",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "locked-out",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "urgent-response",
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "book-time",
+      "hit": true,
+      "rank": 1
+    }
+  ]
+}
